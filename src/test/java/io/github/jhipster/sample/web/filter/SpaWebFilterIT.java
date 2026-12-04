@@ -1,6 +1,8 @@
 package io.github.jhipster.sample.web.filter;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -34,6 +36,27 @@ class SpaWebFilterIT {
     @Test
     void testFilterDoesNotForwardToIndexForDotFile() throws Exception {
         mockMvc.perform(get("/file.js")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void testCsrfCookieInThePageResponse() throws Exception {
+        mockMvc.perform(get("/")).andExpect(cookie().exists("XSRF-TOKEN"));
+    }
+
+    @Test
+    void testCsrfCookieInTheIndexResponse() throws Exception {
+        mockMvc.perform(get("/index.html")).andExpect(cookie().exists("XSRF-TOKEN"));
+    }
+
+    @Test
+    void testNoCsrfCookieInFileResponses() throws Exception {
+        // A shared cache may keep file responses.
+        mockMvc.perform(get("/file.js")).andExpect(cookie().doesNotExist("XSRF-TOKEN"));
+    }
+
+    @Test
+    void testCsrfTokenRequiredForAFile() throws Exception {
+        mockMvc.perform(post("/file.js")).andExpect(status().isForbidden());
     }
 
     @Test

@@ -23,6 +23,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 @Import(OAuth2Configuration.class)
 public class TestSecurityConfiguration {
 
+    public static final String NO_END_SESSION_ENDPOINT_REGISTRATION_ID = "oidc-no-end-session-endpoint";
+
     @Bean
     ClientRegistration clientRegistration() {
         return clientRegistrationBuilder().build();
@@ -30,7 +32,13 @@ public class TestSecurityConfiguration {
 
     @Bean
     ClientRegistrationRepository clientRegistrationRepository(ClientRegistration clientRegistration) {
-        return new InMemoryClientRegistrationRepository(clientRegistration);
+        return new InMemoryClientRegistrationRepository(
+            clientRegistration,
+            ClientRegistration.withClientRegistration(clientRegistration)
+                .registrationId(NO_END_SESSION_ENDPOINT_REGISTRATION_ID)
+                .providerConfigurationMetadata(Map.of())
+                .build()
+        );
     }
 
     private ClientRegistration.Builder clientRegistrationBuilder() {

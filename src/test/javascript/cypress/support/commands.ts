@@ -24,6 +24,7 @@ export const passwordItemSelector = '[data-cy="passwordItem"]';
 export const loginItemSelector = '[data-cy="login"]';
 export const logoutItemSelector = '[data-cy="logout"]';
 export const entityItemSelector = '[data-cy="entity"]';
+export const languageMenuSelector = '[data-cy="languageMenu"]';
 
 // Administration
 export const swaggerFrameSelector = 'iframe[data-cy="swagger-frame"]';
@@ -37,9 +38,9 @@ export const configurationPageHeadingSelector = '[data-cy="configurationPageHead
 // End Specific Selector Attributes for Cypress
 // ***********************************************
 
-export const classInvalid = 'ng-invalid';
+export const classInvalid = 'is-invalid';
 
-export const classValid = 'ng-valid';
+export const classValid = 'is-valid';
 
 Cypress.Commands.add('authenticatedRequest', data => {
   return cy.getCookie('XSRF-TOKEN').then(csrfCookie => {

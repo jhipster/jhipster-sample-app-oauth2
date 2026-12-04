@@ -7,7 +7,6 @@ import { TranslateDirective } from 'app/shared/language';
 @Component({
   selector: 'jhi-home',
   templateUrl: './home.html',
-  styleUrl: './home.scss',
   imports: [TranslateDirective],
 })
 export default class Home {

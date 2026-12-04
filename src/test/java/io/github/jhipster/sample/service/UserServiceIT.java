@@ -11,6 +11,7 @@ import io.github.jhipster.sample.service.dto.AdminUserDTO;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import org.junit.jupiter.api.AfterEach;
@@ -47,7 +48,7 @@ class UserServiceIT {
     @Autowired
     private CacheManager cacheManager;
 
-    private static final String DEFAULT_IMAGEURL = "http://placehold.it/50x50";
+    private static final String DEFAULT_IMAGEURL = "https://placehold.co/50x50";
 
     private static final String DEFAULT_LANGKEY = "dummy";
 
@@ -92,7 +93,7 @@ class UserServiceIT {
             .filter(Objects::nonNull)
             .forEach(Cache::clear);
         // The synced user gets the `sub` or the lower-cased `preferred_username` of the token as login.
-        for (String login : List.of(DEFAULT_LOGIN, DEFAULT_USERNAME.toLowerCase())) {
+        for (String login : List.of(DEFAULT_LOGIN, DEFAULT_USERNAME.toLowerCase(Locale.ENGLISH))) {
             userRepository.findOneByLogin(login).ifPresent(userRepository::delete);
         }
         assertThat(userRepository.count()).isEqualTo(numberOfUsers);

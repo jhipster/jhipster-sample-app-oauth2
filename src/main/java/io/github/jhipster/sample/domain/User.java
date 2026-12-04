@@ -47,8 +47,8 @@ public class User extends AbstractAuditingEntity<String> implements Serializable
     private String lastName;
 
     @Email
-    @Size(min = 5, max = 254)
-    @Column(name = "email", length = 254, unique = true)
+    @Size(min = 5, max = 191)
+    @Column(name = "email", length = 191, unique = true)
     private String email;
 
     @NotNull
@@ -61,6 +61,7 @@ public class User extends AbstractAuditingEntity<String> implements Serializable
 
     @Size(max = 256)
     @Column(name = "image_url", length = 256)
+    @NotSortable
     private String imageUrl;
 
     @JsonIgnore

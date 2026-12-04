@@ -17,7 +17,6 @@ import org.springframework.cache.CacheManager;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
@@ -32,11 +31,11 @@ public class UserService {
 
     private static final Logger LOG = LoggerFactory.getLogger(UserService.class);
 
-    private final UserRepository userRepository;
+    protected final UserRepository userRepository;
 
-    private final AuthorityRepository authorityRepository;
+    protected final AuthorityRepository authorityRepository;
 
-    private final CacheManager cacheManager;
+    protected final CacheManager cacheManager;
 
     public UserService(UserRepository userRepository, AuthorityRepository authorityRepository, CacheManager cacheManager) {
         this.userRepository = userRepository;
@@ -60,7 +59,7 @@ public class UserService {
                 user.setFirstName(firstName);
                 user.setLastName(lastName);
                 if (email != null) {
-                    user.setEmail(email.toLowerCase());
+                    user.setEmail(email.toLowerCase(Locale.ENGLISH));
                 }
                 user.setLangKey(langKey);
                 user.setImageUrl(imageUrl);
@@ -94,8 +93,8 @@ public class UserService {
         return authorityRepository.findAll().stream().map(Authority::getName).toList();
     }
 
-    private User syncUserWithIdP(Map<String, Object> details, User user) {
-        // save authorities in to sync user roles/groups between IdP and JHipster's local database
+    protected User syncUserWithIdP(Map<String, Object> details, User user) {
+        // save authorities in order to sync user roles/groups between IdP and JHipster's local database
         Collection<String> dbAuthorities = getAuthorities();
         Collection<String> userAuthorities = user.getAuthorities().stream().map(Authority::getName).toList();
         for (String authority : userAuthorities) {
@@ -106,7 +105,7 @@ public class UserService {
                 authorityRepository.save(authorityToSave);
             }
         }
-        // save account in to sync users between IdP and JHipster's local database
+        // save account in order to sync users between IdP and JHipster's local database
         Optional<User> existingUser = userRepository.findOneByLogin(user.getLogin());
         if (existingUser.isPresent()) {
             // if IdP sends last updated information, use it to determine if an update should happen
@@ -145,19 +144,16 @@ public class UserService {
     @Transactional
     public AdminUserDTO getUserFromAuthentication(AbstractAuthenticationToken authToken) {
         Map<String, Object> attributes;
-        if (authToken instanceof OAuth2AuthenticationToken) {
-            attributes = ((OAuth2AuthenticationToken) authToken).getPrincipal().getAttributes();
-        } else if (authToken instanceof JwtAuthenticationToken) {
-            attributes = ((JwtAuthenticationToken) authToken).getTokenAttributes();
+        if (authToken instanceof OAuth2AuthenticationToken oauth2Token) {
+            attributes = oauth2Token.getPrincipal().getAttributes();
+        } else if (authToken instanceof JwtAuthenticationToken jwtToken) {
+            attributes = jwtToken.getTokenAttributes();
         } else {
             throw new IllegalArgumentException("AuthenticationToken is not OAuth2 or JWT!");
         }
         User user = getUser(attributes);
         user.setAuthorities(
-            authToken
-                .getAuthorities()
-                .stream()
-                .map(GrantedAuthority::getAuthority)
+            SecurityUtils.getUserAuthorities(authToken)
                 .map(authority -> {
                     Authority auth = new Authority();
                     auth.setName(authority);
@@ -169,13 +165,13 @@ public class UserService {
         return new AdminUserDTO(syncUserWithIdP(attributes, user));
     }
 
-    private static User getUser(Map<String, Object> details) {
+    protected static User getUser(Map<String, Object> details) {
         User user = new User();
         Boolean activated = Boolean.TRUE;
         String sub = String.valueOf(details.get("sub"));
         String username = null;
         if (details.get("preferred_username") != null) {
-            username = ((String) details.get("preferred_username")).toLowerCase();
+            username = ((String) details.get("preferred_username")).toLowerCase(Locale.ENGLISH);
         }
         // handle resource server JWT, where sub claim is email and uid is ID
         if (details.get("uid") != null) {
@@ -201,7 +197,7 @@ public class UserService {
             activated = (Boolean) details.get("email_verified");
         }
         if (details.get("email") != null) {
-            user.setEmail(((String) details.get("email")).toLowerCase());
+            user.setEmail(((String) details.get("email")).toLowerCase(Locale.ENGLISH));
         } else if (sub.contains("|") && username != null && username.contains("@")) {
             // special handling for Auth0
             user.setEmail(username);
@@ -218,7 +214,7 @@ public class UserService {
             } else if (locale.contains("-")) {
                 locale = locale.substring(0, locale.indexOf('-'));
             }
-            user.setLangKey(locale.toLowerCase());
+            user.setLangKey(locale.toLowerCase(Locale.ENGLISH));
         } else {
             // set langKey to default if not specified by IdP
             user.setLangKey(Constants.DEFAULT_LANGUAGE);
@@ -230,7 +226,7 @@ public class UserService {
         return user;
     }
 
-    private void clearUserCaches(User user) {
+    protected void clearUserCaches(User user) {
         Objects.requireNonNull(cacheManager.getCache(UserRepository.USERS_BY_LOGIN_CACHE)).evictIfPresent(user.getLogin());
         if (user.getEmail() != null) {
             Objects.requireNonNull(cacheManager.getCache(UserRepository.USERS_BY_EMAIL_CACHE)).evictIfPresent(user.getEmail());

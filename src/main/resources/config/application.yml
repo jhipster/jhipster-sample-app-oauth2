@@ -190,7 +190,7 @@ info:
 jhipster:
   clientApp:
     name: 'jhipsterOauth2SampleApplicationApp'
-  # By default CORS is disabled. Uncomment to enable.
+  # By default, CORS is disabled. Uncomment to enable.
   # cors:
   #   allowed-origins: "http://localhost:8100,http://localhost:9000"
   #   allowed-methods: "*"
@@ -218,7 +218,6 @@ jhipster:
       audience:
         - account
         - api://default
-
 
 # jhipster-needle-add-application-yaml-document
 ---

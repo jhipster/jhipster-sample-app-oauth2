@@ -27,6 +27,11 @@ const routes: Routes = [
     loadComponent: () => import('./metrics/metrics'),
     title: 'metrics.title',
   },
+  {
+    path: 'authority',
+    title: 'jhipsterOauth2SampleApplicationApp.adminAuthority.home.title',
+    loadChildren: () => import('../entities/admin/authority/authority.routes'),
+  },
   // jhipster-needle-add-admin-route - JHipster will add admin routes here
 ];
 

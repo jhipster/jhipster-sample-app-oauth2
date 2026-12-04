@@ -9,6 +9,7 @@ import io.github.jhipster.sample.domain.User;
 import io.github.jhipster.sample.repository.UserRepository;
 import io.github.jhipster.sample.security.AuthoritiesConstants;
 import io.github.jhipster.sample.service.mapper.UserMapper;
+import io.github.jhipster.sample.test.util.TestUtil;
 import jakarta.persistence.EntityManager;
 import java.util.*;
 import java.util.function.Consumer;
@@ -42,7 +43,7 @@ class UserResourceIT {
 
     private static final String DEFAULT_LASTNAME = "doe";
 
-    private static final String DEFAULT_IMAGEURL = "http://placehold.it/50x50";
+    private static final String DEFAULT_IMAGEURL = "https://placehold.co/50x50";
 
     private static final String DEFAULT_LANGKEY = "en";
 

@@ -67,7 +67,7 @@ server:
 jhipster:
   cache: # Cache configuration
     ehcache: # Ehcache configuration
-      time-to-live-seconds: 3600 # By default objects stay 1 hour in the cache
+      time-to-live-seconds: 3600 # By default, objects stay 1 hour in the cache
       max-entries: 100 # Number of objects in each cache entry
   # CORS is only enabled by default with the "dev" profile
   cors:
@@ -77,11 +77,11 @@ jhipster:
     allowed-origin-patterns: 'https://*.githubpreview.dev'
     allowed-methods: '*'
     allowed-headers: '*'
-    exposed-headers: 'Authorization,Link,X-Total-Count,X-${jhipster.clientApp.name}-alert,X-${jhipster.clientApp.name}-error,X-${jhipster.clientApp.name}-params'
+    exposed-headers: 'Authorization,Link,X-Total-Count,X-${jhipster.clientApp.name:jhipsterOauth2SampleApplication}-alert,X-${jhipster.clientApp.name:jhipsterOauth2SampleApplication}-error,X-${jhipster.clientApp.name:jhipsterOauth2SampleApplication}-params'
     allow-credentials: true
     max-age: 1800
   logging:
-    use-json-format: false # By default, logs are not in Json format
+    use-json-format: false # By default, logs are not in JSON format
     logstash: # Forward logs to logstash over a socket, used by LoggingConfiguration
       enabled: false
       host: localhost

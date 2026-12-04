@@ -1,5 +1,6 @@
 package io.github.jhipster.sample.web.rest;
 
+import static io.github.jhipster.sample.config.TestSecurityConfiguration.NO_END_SESSION_ENDPOINT_REGISTRATION_ID;
 import static io.github.jhipster.sample.test.util.OAuth2TestUtil.ID_TOKEN;
 import static io.github.jhipster.sample.test.util.OAuth2TestUtil.authenticationToken;
 import static io.github.jhipster.sample.test.util.OAuth2TestUtil.registerAuthenticationToken;
@@ -18,6 +19,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter;
@@ -77,5 +79,32 @@ class LogoutResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.logoutUrl").value(logoutUrl));
+    }
+
+    @Test
+    void getLogoutInformationWithoutEndSessionEndpoint() throws Exception {
+        final String ORIGIN_URL = "http://localhost:8080";
+        OAuth2AuthenticationToken authentication = authenticationToken(claims);
+        OAuth2AuthenticationToken authenticationWithoutEndSessionEndpoint = new OAuth2AuthenticationToken(
+            authentication.getPrincipal(),
+            authentication.getAuthorities(),
+            NO_END_SESSION_ENDPOINT_REGISTRATION_ID
+        );
+        ClientRegistration clientRegistrationWithoutEndSessionEndpoint = this.registrations.findByRegistrationId(
+            NO_END_SESSION_ENDPOINT_REGISTRATION_ID
+        );
+        SecurityContextHolder.getContext().setAuthentication(
+            registerAuthenticationToken(
+                authorizedClientService,
+                clientRegistrationWithoutEndSessionEndpoint,
+                authenticationWithoutEndSessionEndpoint
+            )
+        );
+
+        restLogoutMockMvc
+            .perform(post("http://localhost:8080/api/logout").header(HttpHeaders.ORIGIN, ORIGIN_URL))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(jsonPath("$.logoutUrl").value("/"));
     }
 }

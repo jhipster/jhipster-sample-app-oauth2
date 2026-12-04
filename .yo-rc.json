@@ -27,7 +27,7 @@
     "entitySuffix": "",
     "hibernateCache": "ehcache",
     "jhiPrefix": "jhi",
-    "jhipsterVersion": "9.5.0",
+    "jhipsterVersion": "10.0.0-beta.0",
     "languages": ["en"],
     "messageBroker": false,
     "nativeLanguage": "en",
